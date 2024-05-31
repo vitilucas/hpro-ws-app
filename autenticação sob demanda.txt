@@ -1,0 +1,71 @@
+HProWS - Autenticação sob demanda
+=================================
+Criado em 27/03/2024
+Atualizado em 27/03/2024
+------------------------
+
+Estrutura para montagem do token de autenticação sob demanda:
+-------------------------------------------------------------
+
+1) Header = $H$
+2) Id do token
+3) Data de validade do link: Se vazio o sistema irá considerar 30 dias da data atual
+4) Hora de validade do link (formato 24 horas informando hh:mm): Se vazio o sistema irá considerar as 23:59
+5) E-mail do usuário (opcional) e caso não informado o sistema utilizará o primeiro usuário cadastrado na tabela HUSR  
+6) Quantidade de informações no token
+7) Informações diversas passadas no formato "variável=valor" e separadas com o texto $#$
+
+O código para geração do token de autenticação sob demanda se parecerá com o seguinte:
+
+begin
+     AuthBegin(0);                             // Inicio do processo de geração: Usuário
+     AuthAdd('variável1','valor1');            // Parâmetro 1
+     AuthAdd('variável2','valor2');            // Parâmetro 2
+     Result := AuthEnd('27/03/2024','14:50');  // Geração do token com data/hora de validade (opcionais)
+     
+     // Result se parecerá com $H$1$#$27032024$#$1450$#$eduardo@hpro.com.br$#$2$#$variável1=valor1$#$variável2=valor2
+                               $H$
+                                  1 
+                                   $#$27032024
+                                             $#$
+                                                1450
+                                                    $#$
+                                                       eduardo@hpro.com.br
+                                                                          $#$
+                                                                             2
+                                                                              $#$
+                                                                                 variável1=valor1
+                                                                                                 $#$
+                                                                                                    variável2=valor2 
+     // Result então será criptogradado e convertido em base64
+end;     
+
+Este token de autenticação sob demanda deverá ser passado da seguinte forma:
+
+http://127.0.0.1/<arquivo HTM>?auth=<token>
+
+O <arquivo HTM> pode ser qualquer nome e a extensão é opcional
+A variável "auth" é mandatória e deve ser utilizada sempre que houver a necessidade de acessar um arquivo sem a necessidade
+de autenticação de usuário (padrão).
+
+Ao acessar o link, o servidor irá validar o token de autenticação verificando:
+   - Se o token é válido. Caso não seja válido retornará erro 404 (Página não encontrada)
+   - Se a data/hora de expiração foi atingida retornará um erro no acesso citando que o link expirou em dd/mm/yyyy - hh:mm 
+     e caso a data de expiração passou de 10 (dez) dias remover o registro 
+     desta forma após os 10 dias o token passará a ser inválido retornando 404 (Página não encontrada)
+   
+BACKEND:
+O backend precisará de um mecanismo para criar o token, salvar numa tabela (HSYT) para controlar quando se o link foi 
+acessado e dar baixa para prevenir a reutilização do mesmo.
+
+Tabela HSYT
+COD - Código do token (inteiro)
+TOK - Token (memo)
+SIT - Pendente/Encerrado
+DAT - Data da situação
+HOR - Hora da situação 
+
+Ficará a cargo da rotina do projeto verificar se o token está pendente (e poderá ser utilizado) ou se está encerrado
+e deverá ser negado o acesso através de um erro informando que já foi finalizado.    
+
+* FIM *      

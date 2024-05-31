@@ -1,0 +1,56 @@
+CERTIFICADO DIGITAL PARA SERVIDOR WEB (HPROWS)
+==============================================
+Documento criado em: 09/08/2022
+Atualizado em: 04/08/2023
+Autor: José Eduardo Helminsky/Igor Prata
+
+Premissas:
+- Primeiramente deve-se ter em mente que o certificado autentica o domínio e não o endereço IP.
+- O domínio já deve estar funcionando e devidamente configurado no DNS do registro.br
+- Deve existir um serviço do HProWS rodando na porta 80 com newweb configurado como zero (0)
+- Deve existir uma pasta ".well-known\acme-challenge" na pasta base (*1) do servidor
+
+NOTA: Todos os procedimentos abaixo devem ser executados diretamente no servidor onde está hospedado o domínio.
+
+1) Instalar a última versão do software CERTBOT (https://certbot.eff.org/)
+   
+2) Abrir o prompt de comando em modo Administrador
+
+3) Executar o comando
+   CERTBOT certonly --manual -d dominio.com.br,www.dominio.com.br
+   
+   Serão solicitadas diversas informações para a efetivação do procedimento.
+
+   Em um determinado momento será exibida a mensagem que deverá existir um arquivo na pasta (*1) contendo
+   um determinado texto que é exibido no mesma mensagem. Deve-se criar este arquivo e seu respectivo conteúdo.
+   Lembrando que embora tudo seja um texto, o arquivo criado não deverá possuir extensão.
+   
+   Também será solicitada a entrada de uma informação diretamente no DNS (registro.br) contendo uma informação
+   do tipo: "acme-challenge" com o valor "wq2m3lk23io23423423423". Isto poderá demorar um tempo para a propagação
+   do DNS e levar alguns minutos.
+   
+4) Após o servidor do CERTBOT conectar no servidor do domínio e verificar que na pasta (*1) existe um arquivo
+   provando que você é o "dono" do domínio, então será criada uma pasta C:\CERTBOT contendo várias pastas abaixo.
+   
+5) Os arquivos para a geração do certificado estão na pasta C:\CERTBOT\ARCHIVE\DOMINIO
+   Nesta pasta existirão 4 (quatro) arquivos com a extensão ".pem".
+   O arquivo "FULLCHAIN.PEM" deverá ser renomeado para "CERTIFICADO.CER"
+   O arquivo "PRIVKEY1.PEM' deverá ser renomado para "CERTIFICADO.KEY"
+   
+6) Deve-se executar (nesta pasta) o comando
+   CERTUTIL -mergepfx certificado.cer certificado.pfx
+   NOTA: Nesta etapa deverá ser informada a senha de segurança para o certificado.
+   Esta senha de segurança deve ser complexa e possuir no mínimo 10 dígitos, caracteres especiais, letras
+   maiúsculas/minúsculas. Lembrando que a descoberta desta senha pode acarretar acesso ao servidor DNS e
+   o site inteiro ser redicionado para um servidor clone.
+   
+7) O arquivo "CERTIFICADO.PFX" foi criado e passará a autenticar o domínio. Este deverá ser instalado
+   no servidor (mais seguro) ou referenciado o nome do arquivo e respectiva senha (mais prático e menos seguro). 
+
+8) A validade do certificado é de 90 dias e poderá ser renovado através do comando
+   CERTBOX renew -d dominio.com.br,*.dominio.com.br
+   
+9) Para renovar o certificado:
+   certbot certonly --standalone --force-renewal --key-type rsa -d hiron.com.br,www.hiron.com.br             
+      
+* FIM *   
